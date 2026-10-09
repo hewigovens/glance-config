@@ -49,38 +49,6 @@
               name: Services
 
         - type: custom-api
-          title: 🦞 OpenClaw
-          title-url: https://a1.end-gentoo.ts.net/
-          url: http://10.0.0.242:18790/status
-          cache: 1m
-          template: |
-            <p class="size-h4">🔖 {{ .JSON.String "name" }} <span style="color: var(--color-positive);">● {{ .JSON.String "status" }}</span></p>
-
-        - type: custom-api
-          title: Codex Usage
-          title-url: https://chatgpt.com/codex/settings/usage
-          url: http://10.0.0.242:18790/codex-usage
-          cache: 2m
-          template: |
-            {{ if not (.JSON.Bool "ok") }}
-              <p class="size-h4 color-negative">{{ .JSON.String "error" }}</p>
-            {{ else }}
-              <ul class="list list-gap-4">
-                {{ range .JSON.Array "windows" }}
-                <li>
-                  <div class="flex items-center justify-between">
-                    <span class="size-h5 color-subdue">{{ .String "label" }}</span>
-                    <span class="size-h5" style="color: var(--color-{{ .String "color" }});">{{ printf "%.0f" (.Float "pct") }}%</span>
-                  </div>
-                  <div class="flex items-center gap-6">
-                    <span style="font-family: monospace; color: var(--color-{{ .String "color" }});">{{ .String "bar" }}</span>
-                    <span class="size-h6 color-subdue">↺ {{ .String "resets_in" }}</span>
-                  </div>
-                </li>
-                {{ end }}
-              </ul>
-            {{ end }}
-        - type: custom-api
           title: Tailscale Devices
           title-url: https://login.tailscale.com/admin/machines
           url: https://api.tailscale.com/api/v2/tailnet/-/devices
@@ -186,20 +154,15 @@
             - UCKV2yWPB3wn0RTZh3cTD8YA # 硅谷101
         - type: group
           widgets:
-            - type: iframe
-              title: Chain index
-              source: https://dune.com/embeds/6202998/9898367?darkMode=true&display=iframe
+            - type: html
+              title: UTXO Set
+              source: |
+                <img src="https://utxo.live/hist_utxo_dark.png" alt="UTXO Set" />
               height: 400
 
             - type: iframe
               title: Coin Heatmap
               source: https://coin360.com/widget/map?utm_source=embed_map
-              height: 400
-
-            - type: html
-              title: UTXO Set
-              source: |
-                <img src="https://utxo.live/hist_utxo_dark.png" alt="UTXO Set" />
               height: 400
 
     - size: small
@@ -213,37 +176,29 @@
           template: |
             <p class="size-h4 color-paragraph"> Today is {{ .JSON.String "data.value_classification" }} / {{ .JSON.String "data.value" }}</p>
         - type: custom-api
-          title: Blocknative Gas Estimates
+          title: ETH Gas Tracker
+          title-url: https://etherscan.io/gastracker
           cache: 5m
-          url: https://api.blocknative.com/gasprices/basefee-estimates
+          url: https://api.etherscan.io/v2/api?chainid=1&module=gastracker&action=gasoracle
           template: |
-            {{ $estimates := .JSON.Array "estimatedBaseFees" }}
-            {{ $pending1 := index $estimates 0 }}
-            {{ $pending2 := index $estimates 1 }}
-            {{ $pending3 := index $estimates 2 }}
-            {{ $slow := index ($pending1.Array "pending+1") 1 }}
-            {{ $normal := index ($pending2.Array "pending+2") 0 }}
-            {{ $fast := index ($pending3.Array "pending+3") 0 }}
-            <p class="size-h4 color-paragraph">⛽ Base: {{ printf "%.2f" (.JSON.Float "baseFeePerGas") }} Gwei</p>
+            {{ if eq (.JSON.String "status") "1" }}
+            <p class="size-h4 color-paragraph">⛽ Base: {{ printf "%.3f" (.JSON.Float "result.suggestBaseFee") }} Gwei</p>
             <p class="size-h4 color-paragraph">
-              <span>🐢 {{ printf "%.2f" ($slow.Float "baseFee") }}</span> |
-              <span>👍 {{ printf "%.2f" ($normal.Float "baseFee") }}</span> |
-              <span>🚀 {{ printf "%.2f" ($fast.Float "baseFee") }}</span>
+              <span>🐢 {{ printf "%.3f" (.JSON.Float "result.SafeGasPrice") }}</span> |
+              <span>👍 {{ printf "%.3f" (.JSON.Float "result.ProposeGasPrice") }}</span> |
+              <span>🚀 {{ printf "%.3f" (.JSON.Float "result.FastGasPrice") }}</span>
             </p>
+            {{ else }}
+            <p class="size-h5 color-negative">{{ .JSON.String "result" }}</p>
+            {{ end }}
         - type: bookmarks
           groups:
             - title: AI Tools
               links:
                 - title: Codex Usage
                   url: https://chatgpt.com/codex/settings/usage
-                - title: Gemini
-                  url: https://gemini.google.com
                 - title: ChatGPT
                   url: https://chatgpt.com/
-                - title: OpenClaw
-                  url: https://a1.end-gentoo.ts.net/
-                - title: Antigravity
-                  url: https://antigravity.google/
                 - title: Claude Code Usage
                   url: https://claude.ai/settings/usage
                 - title: Google.AI
@@ -271,6 +226,6 @@
         - type: releases
           cache: 1d
           repositories:
-            - openclaw/openclaw
             - rust-lang/rust
             - glanceapp/glance
+            - jj-vcs/jj
