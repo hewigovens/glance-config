@@ -8,7 +8,7 @@ services:
       # Optionally, also mount docker socket if you want to use the docker containers widget
       # - /var/run/docker.sock:/var/run/docker.sock:ro
     ports:
-      - 8080:8080
+      - 127.0.0.1:8080:8080
     restart: always
     environment:
       - GITHUB_TOKEN=${GITHUB_TOKEN}
